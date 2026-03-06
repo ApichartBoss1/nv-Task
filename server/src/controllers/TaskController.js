@@ -1,79 +1,81 @@
-const { Task } = require('../models')
+const { Task } = require("../models");
 
 module.exports = {
-  // get all task
-  async index (req, res) {
+  // GET ALL TASK
+  async index(req, res) {
     try {
-      const tasks = await Task.findAll()
-      res.send(tasks)
+      const tasks = await Task.findAll();
+      res.send(tasks);
     } catch (err) {
       res.status(500).send({
-        error: 'The tasks information was incorrect'
-      })
+        error: "Cannot get tasks",
+      });
     }
   },
 
-  // create task
-  async create (req, res) {
+  // CREATE TASK
+  async create(req, res) {
     try {
-      const task = await Task.create(req.body)
-      res.send(task.toJSON())
+      const task = await Task.create(req.body);
+      res.send(task);
     } catch (err) {
       res.status(500).send({
-        error: 'Create task incorrect'
-      })
+        error: "Create task error",
+      });
     }
   },
 
-  // edit task, suspend, active
-  async put (req, res) {
+  // UPDATE TASK
+  async put(req, res) {
     try {
       await Task.update(req.body, {
         where: {
-          id: req.params.taskId
-        }
-      })
-      res.send(req.body)
+          id: req.params.taskId,
+        },
+      });
+
+      const task = await Task.findByPk(req.params.taskId);
+      res.send(task);
     } catch (err) {
       res.status(500).send({
-        error: 'Update task incorrect'
-      })
+        error: "Update task error",
+      });
     }
   },
 
-  // delete task
-  async remove (req, res) {
+  // DELETE TASK
+  async remove(req, res) {
     try {
-      const task = await Task.findOne({
-        where: {
-          id: req.params.taskId
-        }
-      })
+      const task = await Task.findByPk(req.params.taskId);
 
       if (!task) {
-        return res.status(403).send({
-          error: 'The task information was incorrect'
-        })
+        return res.status(404).send({
+          error: "Task not found",
+        });
       }
 
-      await task.destroy()
-      res.send(task)
+      await task.destroy();
+
+      res.send({
+        message: "Delete success",
+      });
     } catch (err) {
       res.status(500).send({
-        error: 'The task information was incorrect'
-      })
+        error: "Delete task error",
+      });
     }
   },
 
-  // get task by id
-  async show (req, res) {
+  // SHOW TASK
+  async show(req, res) {
     try {
-      const task = await Task.findByPk(req.params.taskId)
-      res.send(task)
+      const task = await Task.findByPk(req.params.taskId);
+
+      res.send(task);
     } catch (err) {
       res.status(500).send({
-        error: 'The task information was incorrect'
-      })
+        error: "Show task error",
+      });
     }
-  }
-}
+  },
+};

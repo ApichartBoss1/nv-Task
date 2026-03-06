@@ -1,13 +1,13 @@
-import axios from 'axios'
-import { useAuthenStore } from '../stores/authen'
+import axios from "axios";
+import { useAuthenStore } from "../stores/authen";
 
 export default () => {
-    const authenStore = useAuthenStore()
+  const authenStore = useAuthenStore();
 
-    return axios.create({    
-        baseURL: 'http://localhost:8081/',
-        headers: {
-            Authorization: `Bearer ${authenStore.token}`
-        }
-    })
-}
+  return axios.create({
+    baseURL: "http://localhost:8081/",
+    headers: authenStore.token
+      ? { Authorization: `Bearer ${authenStore.token}` }
+      : {},
+  });
+};

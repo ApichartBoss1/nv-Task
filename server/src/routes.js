@@ -1,49 +1,42 @@
-const isAuthenController = require('./controllers/isAuthenController')
-const UserController = require('./controllers/UserController')
-const UserAuthenController = require('./controllers/UserAuthenController')
-const BlogController = require('./controllers/BlogController')
-const UploadController = require('./controllers/UploadController')
-const TaskController = require('./controllers/TaskController')
-const fileUploadMiddleware = require('./middleware/fileUpload') // Import Middleware
+const isAuthenController = require("./controllers/isAuthenController");
+const UserController = require("./controllers/UserController");
+const UserAuthenController = require("./controllers/UserAuthenController");
+const BlogController = require("./controllers/BlogController");
+const UploadController = require("./controllers/UploadController");
+
+const TaskController = require("./controllers/TaskController");
+const fileUploadMiddleware = require("./middleware/fileUpload");
 
 module.exports = (app) => {
-  // เส้นทางเดิมจากบทที่ 4 (ถ้าอยากเก็บไว้)
-  // app.get('/status', (req, res) => res.send('server is running'))
-  // เส้นทางใหม่สำหรับ User Management แบบ MVC
-  app.get('/users', isAuthenController, UserController.index)
-  app.post('/user', UserController.create)
-  app.put('/user/:userId', UserController.put)
-  app.delete('/user/:userId', UserController.remove)
-  app.get('/user/:userId', UserController.show)
-  app.post('/login', UserAuthenController.login)
-  app.post('/register', UserAuthenController.register)
-  // blog route
-  // create blog
-  app.post('/blog', BlogController.create)
+  // ---------------- USER ----------------
+  app.get("/users", isAuthenController, UserController.index);
+  app.post("/user", UserController.create);
+  app.put("/user/:userId", UserController.put);
+  app.delete("/user/:userId", UserController.remove);
+  app.get("/user/:userId", UserController.show);
 
-  // edit blog, suspend, active
-  app.put('/blog/:blogId', BlogController.put)
+  app.post("/login", UserAuthenController.login);
+  app.post("/register", UserAuthenController.register);
 
-  // delete blog
-  app.delete('/blog/:blogId', BlogController.remove)
+  // ---------------- BLOG ----------------
+  app.post("/blog", BlogController.create);
+  app.put("/blog/:blogId", BlogController.put);
+  app.delete("/blog/:blogId", BlogController.remove);
+  app.get("/blog/:blogId", BlogController.show);
+  app.get("/blogs", BlogController.index);
 
-  // get blog by id
-  app.get('/blog/:blogId', BlogController.show)
+  // ---------------- UPLOAD ----------------
+  app.post("/upload", fileUploadMiddleware, UploadController.upload);
+  app.post("/upload/delete", UploadController.deleteFile);
 
-  // get all blog
-  app.get('/blogs', BlogController.index)
-  
-  // Route สำหรับ Upload โดยเฉพาะ
-  // logic: เรียก middleware ก่อน -> ถ้าผ่าน -> เรียก controller
-  app.post('/upload', fileUploadMiddleware, UploadController.upload)
+  // ---------------- TASK ----------------
+  app.post("/task", TaskController.create);
 
-  // Delete File Route (เพิ่มใหม่)
-  app.post('/upload/delete', UploadController.deleteFile)
+  app.put("/task/:taskId", TaskController.put);
 
-  // Task routes
-  app.post('/task', TaskController.create)
-  app.put('/task/:taskId', TaskController.put)
-  app.delete('/task/:taskId', TaskController.remove)
-  app.get('/task/:taskId', TaskController.show)
-  app.get('/tasks', TaskController.index)
-}
+  app.delete("/task/:taskId", TaskController.remove);
+
+  app.get("/task/:taskId", TaskController.show);
+
+  app.get("/tasks", TaskController.index);
+};
